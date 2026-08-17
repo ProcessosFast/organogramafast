@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa do Ecossistema FAST — Organograma expansível</title>
+<style>
+  :root{--red:#C4161C;--ink:#161C26;--paper:#EEF1F6;--paper2:#E3E8F0;
+    --hold:#3A4A61;--op:#123A63;--front:#C4161C;--back:#0E7C69;
+    --muted:#6A788C;--line:#D5DBE4;--shadow:0 10px 28px rgba(20,30,45,.14);}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:radial-gradient(1200px 900px at 50% 6%,#fff 0%,var(--paper) 55%,var(--paper2) 100%);
+    -webkit-font-smoothing:antialiased}
+  .page{max-width:1180px;margin:0 auto;padding:20px 18px 34px}
+  .head{display:flex;align-items:center;gap:16px}
+  .brand{display:flex;flex-direction:column;line-height:1;padding-right:16px;border-right:1px solid var(--line)}
+  .brand .m{font-size:30px;font-weight:900;letter-spacing:.5px;color:var(--red)}
+  .brand .m i{color:var(--ink);font-style:normal}
+  .brand .s{font-size:8.5px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:3px}
+  .titles{flex:1}
+  .titles h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.2px}
+  .titles p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .badge{font-size:10.5px;font-weight:800;color:#fff;background:var(--red);padding:5px 12px;
+    border-radius:20px;text-transform:uppercase;white-space:nowrap}
+  .legend{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:12px 0 0}
+  .lg{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.8);
+    border:1px solid var(--line);padding:5px 11px;border-radius:20px;cursor:pointer;transition:.18s}
+  .lg:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(20,30,45,.1)}
+  .lg .dot{width:11px;height:11px;border-radius:50%}
+  .keys{display:flex;gap:16px;justify-content:center;margin:9px 0 0;font-size:11px;color:var(--muted);flex-wrap:wrap}
+  .keys span{display:flex;align-items:center;gap:6px}
+  .keys .ln{width:26px;height:0;border-top:2.5px solid #556}
+  .keys .ln.d{border-top:2.5px dashed #99a3b2}
+  .keys .pin{background:var(--red);color:#fff;font-weight:800;border-radius:20px;padding:1px 7px;font-size:9.5px}
+
+  .tools{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;gap:7px;flex-wrap:wrap;
+    background:rgba(255,255,255,.94);padding:8px;border-radius:26px;
+    box-shadow:0 8px 28px rgba(20,30,45,.22);border:1px solid var(--line)}
+  .tbtn{font-size:11.5px;font-weight:800;border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:7px 12px;border-radius:20px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .tbtn:hover{background:#F4F6F9;transform:translateY(-1px)}
+  .tbtn.prim{background:var(--red);color:#fff;border-color:var(--red)}
+  .tbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .editbar{display:none;margin:12px 0 0;background:#FFF7E6;border:1px solid #F0D9A8;border-radius:12px;
+    padding:10px 15px;font-size:12px;color:#6b5320;line-height:1.5}
+  body.editing .editbar{display:block}
+  body.editing [data-edit]{outline:1px dashed #C4161C;outline-offset:2px;border-radius:4px;
+    min-width:44px;display:inline-block;cursor:text}
+  body.editing [data-edit]:focus{outline:2px solid #C4161C;background:#fff}
+  .rmp{display:none}
+  body.editing .rmp{display:flex;align-items:center;justify-content:center;margin-left:auto;
+    width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#C4161C;
+    font-size:13px;line-height:1;cursor:pointer;flex:0 0 auto}
+  body.editing .rmp:hover{background:#C4161C;color:#fff}
+  .addp{display:none}
+  body.editing .addp{display:block;width:calc(100% - 16px);margin:4px 8px 8px;padding:6px;border:1px dashed var(--line);
+    background:#fff;border-radius:8px;font-size:10.5px;font-weight:800;color:var(--muted);cursor:pointer}
+  body.editing .addp:hover{border-color:#C4161C;color:#C4161C}
+  .stage{position:relative;width:100%;max-width:1000px;margin:2px auto 0;aspect-ratio:1116/968}
+  svg{width:100%;height:100%;display:block;overflow:visible}
+  .conn{fill:none;transition:.22s}
+  .ctrl{stroke-width:2.6;opacity:.85}
+  .gov{stroke-width:1.8;opacity:.42;stroke-dasharray:5 6}
+  .svc{stroke-width:1.5;opacity:.45}
+  .ctrl-lbl{font-size:10px;font-weight:800;fill:#fff;letter-spacing:.4px}
+  .node{cursor:pointer;transition:.22s}
+  .card-div{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;color:#fff;padding:3px 7px;position:relative}
+  .card-div .t{font-size:12.5px;font-weight:800;line-height:1.12}
+  .card-div .u{font-size:9.5px;font-weight:700;opacity:.86;margin-top:2px}
+  .pcount{margin-top:4px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);
+    border-radius:20px;padding:1px 8px;font-size:9px;font-weight:800;letter-spacing:.2px}
+  .core-div .cm{font-size:26px;font-weight:900;letter-spacing:.5px;color:#fff}
+  .core-div .cm i{font-style:normal}
+  .core-div .cs{font-size:8.5px;font-weight:800;letter-spacing:2.5px;opacity:.7;text-transform:uppercase;margin-top:1px}
+  .core-div .cl{font-size:11.5px;font-weight:800;margin-top:8px}
+  .core-div .cp{font-size:8.5px;font-weight:600;opacity:.8;margin-top:2px;line-height:1.3}
+  .fo{width:100%;height:100%;display:flex;flex-direction:column;color:#fff;padding:11px 13px 9px}
+  .fo-h{border-bottom:1px solid rgba(255,255,255,.28);padding-bottom:7px;margin-bottom:8px}
+  .fo-h b{display:block;font-size:14.5px;font-weight:800;line-height:1.1}
+  .fo-h span{display:block;font-size:9.5px;font-weight:700;opacity:.82;margin-top:3px}
+  .fo-g{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .un{background:rgba(255,255,255,.13);border-radius:8px;padding:6px 8px;cursor:pointer;transition:.15s;
+    border:1px solid rgba(255,255,255,.10);position:relative}
+  .un:hover{background:rgba(255,255,255,.30)}
+  .un.has{border-color:rgba(255,255,255,.55)}
+  .un b{display:block;font-size:10.5px;font-weight:800;line-height:1.15}
+  .un i{display:block;font-size:9px;font-style:normal;opacity:.85;margin-top:1px}
+  .un em{position:absolute;top:5px;right:6px;font-style:normal;font-size:8px;font-weight:800;
+    background:rgba(255,255,255,.9);color:#C4161C;border-radius:20px;padding:1px 5px}
+  .fo-n{font-size:8.5px;opacity:.8;margin-top:8px;line-height:1.3;border-top:1px solid rgba(255,255,255,.22);padding-top:6px}
+  .stage.focus .conn:not(.hl){opacity:.05}
+  .stage.focus .node:not(.hl){opacity:.14}
+  .detail{max-width:1000px;margin:6px auto 0;background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:15px 20px;display:flex;gap:15px;align-items:flex-start;min-height:86px}
+  .detail .swatch{width:6px;align-self:stretch;border-radius:6px;background:var(--muted)}
+  .detail .dtag{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+  .detail .dt{font-size:15px;font-weight:800;margin:1px 0 0}
+  .detail .dd{font-size:12.5px;color:#33404f;margin:6px 0 0;line-height:1.5}
+  .detail .hint{font-style:italic;color:var(--muted)}
+  .foot{max-width:1000px;margin:12px auto 0;text-align:center;color:var(--muted);font-size:11px;line-height:1.65}
+  .foot b{color:#44515f}
+
+  /* ---------- overlay expansível ---------- */
+  .ovl{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:22px;
+    background:rgba(14,20,28,.58)}
+  .ovl.on{display:flex}
+  .ovl-card{background:#fff;border-radius:18px;width:100%;max-width:1240px;max-height:92vh;overflow:hidden;
+    display:flex;flex-direction:column;box-shadow:0 32px 90px rgba(0,0,0,.4);
+    transform:scale(.90);opacity:0;transition:transform .24s cubic-bezier(.2,.8,.3,1),opacity .2s}
+  .ovl.on .ovl-card{transform:scale(1);opacity:1}
+  .oh{padding:16px 22px;color:#fff;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .oh .crumb{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.8}
+  .oh h2{margin:2px 0 0;font-size:21px;font-weight:800;letter-spacing:-.2px}
+  .oh .chief{font-size:12px;opacity:.92;margin-top:3px}
+  .oh .chief b{font-weight:800}
+  .stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .st{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.26);border-radius:10px;
+    padding:6px 12px;text-align:center;min-width:74px}
+  .st b{display:block;font-size:17px;font-weight:800;line-height:1}
+  .st span{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
+  .ox{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.32);color:#fff;width:34px;height:34px;
+    border-radius:50%;font-size:19px;line-height:1;cursor:pointer;transition:.15s}
+  .ox:hover{background:rgba(255,255,255,.36)}
+  .ob{padding:18px 22px 24px;overflow:auto;background:#F7F9FC}
+  .sec{margin-bottom:20px}
+  .sec-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;padding-bottom:6px;
+    border-bottom:1px solid var(--line)}
+  .sec-h b{font-size:14px;font-weight:800}
+  .sec-h span{font-size:11.5px;color:var(--muted)}
+  .dirbox{display:inline-flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);
+    border-left:4px solid #999;border-radius:12px;padding:9px 15px 9px 13px;margin-bottom:12px;
+    box-shadow:0 2px 6px rgba(20,30,45,.05)}
+  .dirbox .av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:10.5px;font-weight:800;color:#fff;flex:0 0 auto}
+  .dirbox b{display:block;font-size:13px;font-weight:800;line-height:1.15}
+  .dirbox span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(236px,1fr));gap:13px;align-items:start}
+  .col.wide{grid-column:1/-1}
+  .col.wide .ppl{columns:3;column-gap:16px}
+  .col.wide .pr{break-inside:avoid}
+  @media(max-width:900px){.col.wide .ppl{columns:2}}
+  .col{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    box-shadow:0 2px 6px rgba(20,30,45,.05)}
+  .col-h{padding:9px 12px;border-top:3px solid #999}
+  .col-h b{display:block;font-size:11.5px;font-weight:800;letter-spacing:.3px}
+  .col-h span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+  .ops{display:flex;flex-wrap:wrap;gap:4px;padding:0 12px 8px}
+  .ops i{font-style:normal;font-size:8.5px;font-weight:700;background:#EEF1F6;color:#44515f;
+    border-radius:20px;padding:2px 7px}
+  .ppl{padding:2px 8px 9px}
+  .pr{display:flex;align-items:flex-start;gap:8px;padding:5px 5px;border-radius:7px}
+  .pr:hover{background:#F4F6F9}
+  .pr .av{width:22px;height:22px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;
+    justify-content:center;font-size:9px;font-weight:800;color:#fff;margin-top:1px}
+  .pr .tx b{display:block;font-size:11.5px;font-weight:700;line-height:1.2}
+  .pr .tx span{display:block;font-size:9.5px;color:var(--muted);margin-top:1px}
+  .pr.lead .tx b:after{content:"LÍDER";margin-left:6px;font-size:7.5px;font-weight:800;letter-spacing:.4px;
+    background:#161C26;color:#fff;border-radius:20px;padding:1px 5px;vertical-align:middle}
+  .pr.refp{border:1px dashed var(--line);background:#FBFCFE;margin-top:6px}
+  .pr.refp .av{background:#fff!important;color:#8C97A6;border:1px dashed #B7C0CC;font-size:8px}
+  .pr.refp .tx b:after{content:"APOIO";margin-left:6px;font-size:7.5px;font-weight:800;letter-spacing:.4px;
+    background:#EEF1F6;color:#6A788C;border-radius:20px;padding:1px 5px;vertical-align:middle}
+  .pr.refp .tx span{font-style:italic}
+  .pr.todo .av{background:#8C97A6!important}
+  .pr.todo .tx span{font-style:italic;color:#98A3B2}
+  .pr.vago{opacity:.62}
+  .pr.vago .av{background:#B7C0CC!important}
+  .pr.vago .tx b{font-style:italic;color:var(--muted)}
+  .pr.hl{background:#FFF4D6;border:1px solid #F0C543;border-radius:7px}
+  .pr.hl:hover{background:#FFEEBD}
+  .grp{font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);
+    padding:9px 5px 3px;border-top:1px dashed var(--line);margin-top:5px}
+  .onote{font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;line-height:1.5}
+  @media(max-width:620px){.titles h1{font-size:18px}.card-div .t{font-size:10px}.stats{width:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div class="brand"><div class="m">FA<i>ST</i></div><div class="s">Sistemas Construtivos</div></div>
+    <div class="titles">
+      <h1>Mapa do Ecossistema FAST</h1>
+      <p>Arquitetura organizacional integrada · clique nas unidades marcadas para expandir o organograma de pessoas</p>
+    </div>
+    <div class="tools">
+      <button class="tbtn" id="btnEdit">✎ Editar cargos</button>
+      <button class="tbtn prim" id="btnSave">⬇ Salvar arquivo</button>
+      <button class="tbtn" id="btnCsv">⬇ CSV</button>
+    </div>
+  </div>
+  <div class="editbar" id="editbar">
+    <b>Modo edição ativo.</b> Clique em qualquer nome ou cargo para alterar. Use <b>+ pessoa</b> para incluir e <b>×</b> para remover.
+    Ao terminar, clique em <b>Salvar arquivo</b> — o navegador baixa a versão atualizada, que substitui esta.
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="keys">
+    <span><i class="ln"></i> Controle societário (holding &rarr; controlada)</span>
+    <span><i class="ln d"></i> Vínculo de governança · sem controle societário</span>
+    <span><i class="pin">12</i> unidade com organograma — clique para expandir</span>
+  </div>
+  <div class="stage" id="stage">
+    <svg id="svg" viewBox="-68 48 1116 968" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+  <div class="detail" id="detail">
+    <div class="swatch" id="dsw"></div>
+    <div style="flex:1">
+      <div class="dtag" id="dtag">Ecossistema</div>
+      <div class="dt" id="dtitle">Passe o mouse ou clique em um elemento</div>
+      <div class="dd hint" id="dbody">As unidades com contador de pessoas têm organograma carregado — clique para expandir e ver a equipe. As demais aguardam o levantamento.</div>
+    </div>
+  </div>
+  <div class="foot">
+    Fonte: <b>Plano Diretor do Ecossistema FAST</b> (Cap. 4, 5 e 6 · Rev. 2 · Jul/2026) e <b>Organograma Grupo Fast</b> (levantamento de pessoas).<br>
+    Front Office conforme Cap. 5.5: seis empresas comerciais no Simples Nacional, com CNPJs distintos e Diretor-sócio por unidade.<br>Documento interno e confidencial · Contém dados pessoais de colaboradores — restringir circulação conforme orientação do RH.
+  </div>
+</div>
+
+<div class="ovl" id="ovl"><div class="ovl-card" id="ovlCard">
+  <div class="oh" id="oh"></div>
+  <div class="ob" id="ob"></div>
+</div></div>
+
+<script id="orgdata" type="application/json">[
+ {
+  "id": "atacado",
+  "name": "Atacado",
+  "sections": [
+   {
+    "title": "Comercial",
+    "hint": "Gestão: Poliana Alves",
+    "chief": {
+     "role": "Gestão do Atacado · Comercial",
+     "name": "Poliana Alves"
+    },
+    "cols": [
+     {
+      "k": "TELEVENDAS",
+      "s": "Gestão: Poliana Alves",
+      "accent": "#d71920",
+      "people": [
+       {
+        "role": "Vendedora Líder",
+        "name": "Juliana Marcico",
+        "lead": true
+       },
+       {
+        "role": "Representante Comercial",
+        "name": "Thales Oliveira",
+        "lead": true
+       },
+       {
+        "role": "Vendedor",
+        "name": "Antonio Junior"
+       },
+       {
+        "role": "Vendedor",
+        "name": "Pedro Guiot"
+       },
+       {
+        "role": "Vendedora",
+        "name": "Eliziane Silva"
+       },
+       {
+        "role": "Vendedora",
+        "name": "Letícia Vitória"
+       },
+       {
+        "role": "Vendedora",
+        "name": "Jessica Ramalho"
+       },
+       {
+        "role": "Vendedora",
+        "name": "Géssica Gomes"
+       },
+       {
+        "role": "Vendedor",
+        "name": "Jonathas Daniel"
+       },
+       {
+        "role": "Vendedor",
+        "name": "Wellington Gomes"
+       }
+      ]
+     },
+     {
+      "k": "B2B",
+      "s": "Líder: Osmar Júnior",
+      "accent": "#2563eb",
+      "people": [
+       {
+        "role": "Vendedor Líder",
+        "name": "Osmar Júnior",
+        "lead": true
+       },
+       {
+        "role": "Executivo B2B",
+        "name": "Nadia Pereira"
+       },
+       {
+        "role": "Executivo B2B",
+        "name": "Nidia Fujihara"
+       },
+       {
+        "role": "Executivo B2B (também listada na equipe DCS)",
+        "name": "Camila Campos"
+       },
+       {
+        "role": "Executivo B2B",
+        "name": "Ricardo Faria"
+       },
+       {
+        "role": "Executivo B2B",
+        "name": "Weider Fusco"
+       },
+       {
+        "role": "Executivo B2B",
+        "name": "Gabriella Santos"
+       },
+       {
+        "role": "Executivo B2B (também listado na equipe DCS)",
+        "name": "Michel Costa"
+       }
+      ]
+     },
+     {
+      "k": "ATACADO NORDESTE",
+      "s": "Gestão: à contratar",
+      "accent": "#0f9d6b",
+      "people": [
+       {
+        "role": "Vendedor Atacado",
+        "name": "Nivia Porto"
+       },
+       {
+        "role": "Vendedor Atacado",
+        "name": "Bruno Jesus"
+       },
+       {
+        "role": "Vendedor Atacado",
+        "name": "A contratar",
+        "vago": true
+       },
+       {
+        "role": "Vendedor Atacado",
+        "name": "A contratar",
+        "vago": true
+       },
+       {
+        "role": "Vendedor Atacado",
+        "name": "A contratar",
+        "vago": true
+       },
+       {
+        "role": "Vendedor Atacado",
+        "name": "A contratar",
+        "vago": true
+       }
+      ]
+     },
+     {
+      "k": "LOJAS",
+      "s": "Canal varejo",
+      "accent": "#7c4dff",
+      "people": [
+       {
+        "role": "Lojas RJ",
+        "name": "Francianne Lago"
+       },
+       {
+        "role": "Lojas Outros Estados",
+        "name": "Carlos Júnior"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Administrativo do Atacado",
+    "hint": "Dois times de coordenação",
+    "adm": true,
+    "cols": [
+     {
+      "k": "COORDENAÇÃO",
+      "s": "Lidiane Amaro",
+      "accent": "#0f766e",
+      "ops": [
+       "Atacado B2B",
+       "Atacado BA",
+       "Lojas INT"
+      ],
+      "people": [
+       {
+        "role": "Administrativo · ADM",
+        "name": "Beatriz"
+       },
+       {
+        "role": "Administrativo · ADM",
+        "name": "Caio"
+       },
+       {
+        "role": "Faturamento · FAT",
+        "name": "Luiz"
+       }
+      ]
+     },
+     {
+      "k": "COORDENAÇÃO",
+      "s": "Maria Priscilla",
+      "accent": "#c2751a",
+      "ops": [
+       "Televendas",
+       "Lojas Rio",
+       "Ponto Focal DCS Mogi"
+      ],
+      "people": [
+       {
+        "role": "Administrativo · ADM",
+        "name": "Jefferson"
+       },
+       {
+        "role": "Administrativo · ADM",
+        "name": "Caio Felipe"
+       },
+       {
+        "role": "Estágio · EST",
+        "name": "Luisa"
+       },
+       {
+        "role": "Faturamento · FAT",
+        "name": "Thayane"
+       }
+      ]
+     }
+    ],
+    "focal": {
+     "role": "Administrativo · ADM — Ponto Focal DCS Mogi",
+     "name": "Yllan",
+     "tagline": "Apoio transversal a todo o ADM"
+    }
+   }
+  ]
+ },
+ {
+  "id": "varejo",
+  "name": "FAST Varejo",
+  "chief": {
+   "role": "Diretora Nacional de Varejo",
+   "name": "Denise"
+  },
+  "sections": [
+   {
+    "title": "Gerência Regional",
+    "hint": "Diretoria Nacional de Varejo — Denise",
+    "cols": [
+     {
+      "k": "GERÊNCIA REGIONAL",
+      "s": "Duas regionais",
+      "accent": "#C4161C",
+      "people": [
+       {
+        "role": "Gerente Regional · Lojas Rio",
+        "name": "Franciane",
+        "lead": true
+       },
+       {
+        "role": "Gerente Regional · Lojas fora do Rio",
+        "name": "Carlos",
+        "lead": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Loja MS",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Carlos (lojas fora do Rio) · Contratante: CT ECOJOB CONSTRUÇÕES LTDA",
+    "cols": [
+     {
+      "k": "LOJA MS",
+      "s": "Gerência: Gleisy Kelly · CT ECOJOB CONSTRUÇÕES LTDA",
+      "accent": "#C4161C",
+      "people": [
+       {
+        "role": "Gerente",
+        "name": "Gleisy Kelly Santela da Silva",
+        "lead": true
+       },
+       {
+        "role": "Vendedor",
+        "name": "Carlos Eduardo Moraes Camargo"
+       },
+       {
+        "role": "Ajudante de Expedição",
+        "name": "Cláudio Henrique Aparecido da Silva"
+       },
+       {
+        "role": "Vendedor",
+        "name": "Faedes Guardiano Silveira"
+       },
+       {
+        "role": "Conferente de Expedição",
+        "name": "José Carlos Costa Bruno"
+       },
+       {
+        "role": "Vendedor",
+        "name": "José Carlos Ibanhez de Miranda"
+       },
+       {
+        "role": "Ajudante de Expedição",
+        "name": "Kauai Felipe Zeballos Genovez"
+       },
+       {
+        "role": "Operador de Empilhadeira · intermitente (cobertura de férias do conferente José Carlos Costa Bruno)",
+        "name": "Franklin"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Loja Campo Grande — RJ",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Franciane (lojas Rio) · Contratante: RETRIBUIÇÃO COMÉRCIO DE MATERIAIS DE CONSTRUÇÃO LTDA",
+    "cols": [
+     {
+      "k": "LOJA CAMPO GRANDE · RJ",
+      "s": "RETRIBUIÇÃO COMÉRCIO DE MATERIAIS DE CONSTRUÇÃO LTDA",
+      "accent": "#7c4dff",
+      "people": [
+       {
+        "role": "Gerente",
+        "name": "A definir",
+        "vago": true
+       },
+       {
+        "role": "Ajudante de Galpão",
+        "name": "Juan"
+       },
+       {
+        "role": "Vendedor",
+        "name": "Felipe"
+       },
+       {
+        "role": "Vendedora",
+        "name": "Thamires"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Loja Camaçari — BA",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Carlos (lojas fora do Rio) · Contratante: GYPMASTER",
+    "cols": [
+     {
+      "k": "LOJA CAMAÇARI · BA",
+      "s": "Gerência: Tayane · GYPMASTER",
+      "accent": "#0f9d6b",
+      "wide": true,
+      "people": [
+       {
+        "role": "Gerente",
+        "name": "Tayane",
+        "lead": true
+       },
+       {
+        "role": "A definir",
+        "name": "Allan Santos Mota",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Belmiro Fiel do Carmo",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Brendo Costa de Andrade",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Claudemiro Rodrigues de Carvalho",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Flávio Santos da Silva",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Ícaro Wanderley Silva Cerqueira",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Ítalo Leonardo Neto Borges",
+        "todo": true
+       },
+       {
+        "role": "Venda de obras (FAST Obras — time de Fabio Furtado)",
+        "name": "Julia Katlen da Silva Pitombo de Mesquita",
+        "ref": true
+       },
+       {
+        "role": "A definir",
+        "name": "Keile Ferreira Almeida",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Luis Caetano Monteiro Barros",
+        "todo": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Loja Centro — RJ",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Franciane (lojas Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "LOJA CENTRO · RJ",
+      "s": "Cargos a definir",
+      "accent": "#7c4dff",
+      "people": []
+     }
+    ]
+   },
+   {
+    "title": "Loja Nova Iguaçu — RJ",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Franciane (lojas Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "LOJA NOVA IGUAÇU · RJ",
+      "s": "Cargos a definir",
+      "accent": "#7c4dff",
+      "people": []
+     }
+    ]
+   },
+   {
+    "title": "Loja Bandeirantes — RJ",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Franciane (lojas Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "LOJA BANDEIRANTES · RJ",
+      "s": "Cargos a definir",
+      "accent": "#7c4dff",
+      "people": []
+     }
+    ]
+   },
+   {
+    "title": "Loja Bonsucesso — RJ",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Franciane (lojas Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "LOJA BONSUCESSO · RJ",
+      "s": "Cargos a definir",
+      "accent": "#7c4dff",
+      "people": []
+     }
+    ]
+   },
+   {
+    "title": "Loja Ramos — RJ",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Franciane (lojas Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "LOJA RAMOS · RJ",
+      "s": "Cargos a definir",
+      "accent": "#7c4dff",
+      "people": []
+     }
+    ]
+   },
+   {
+    "title": "Loja Caxias — RJ",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Franciane (lojas Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "LOJA CAXIAS · RJ",
+      "s": "Cargos a definir",
+      "accent": "#7c4dff",
+      "people": []
+     }
+    ]
+   },
+   {
+    "title": "Loja Alcântara — RJ",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Franciane (lojas Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "LOJA ALCÂNTARA · RJ",
+      "s": "Cargos a definir",
+      "accent": "#7c4dff",
+      "people": []
+     }
+    ]
+   },
+   {
+    "title": "Loja São João de Meriti — RJ",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Franciane (lojas Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "LOJA SÃO JOÃO DE MERITI · RJ",
+      "s": "Cargos a definir",
+      "accent": "#7c4dff",
+      "people": []
+     }
+    ]
+   },
+   {
+    "title": "Inside Sales",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Franciane (lojas Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "INSIDE SALES",
+      "s": "Cargos a definir",
+      "accent": "#7c4dff",
+      "people": []
+     }
+    ]
+   },
+   {
+    "title": "Loja Serra — ES",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Carlos (lojas fora do Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "LOJA SERRA · ES",
+      "s": "Cargos a definir",
+      "accent": "#0f9d6b",
+      "people": []
+     }
+    ]
+   },
+   {
+    "title": "Loja Curitiba — PR",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Carlos (lojas fora do Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "LOJA CURITIBA · PR",
+      "s": "Cargos a definir",
+      "accent": "#0f9d6b",
+      "people": []
+     }
+    ]
+   },
+   {
+    "title": "Loja Feira de Santana — BA",
+    "hint": "Reporta à Diretoria Nacional de Varejo — Denise · Regional: Carlos (lojas fora do Rio) · Contratante: A definir",
+    "cols": [
+     {
+      "k": "LOJA FEIRA DE SANTANA · BA",
+      "s": "Cargos a definir",
+      "accent": "#0f9d6b",
+      "people": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "obras",
+  "name": "FAST Obras & FAST Homes",
+  "sections": [
+   {
+    "title": "Comercial",
+    "hint": "Diretoria: Fabio Furtado",
+    "chief": {
+     "role": "Diretor Comercial · Contratante: RUCHE DESIGN LTDA",
+     "name": "Fabio Furtado"
+    },
+    "cols": [
+     {
+      "k": "LÍDER COMERCIAL",
+      "s": "Transita nas duas frentes",
+      "accent": "#7c4dff",
+      "ops": [
+       "FAST Homes",
+       "FAST Obras"
+      ],
+      "people": [
+       {
+        "role": "Líder Comercial · volante · Contratante: RUCHE DESIGN LTDA",
+        "name": "Erly Junior",
+        "lead": true,
+        "emp": "RUCHE DESIGN LTDA"
+       }
+      ]
+     },
+     {
+      "k": "FAST HOMES",
+      "s": "Vendas",
+      "accent": "#0f9d6b",
+      "people": [
+       {
+        "role": "Vendedor · Contratante: RUCHE DESIGN LTDA",
+        "name": "Fabrício",
+        "emp": "RUCHE DESIGN LTDA"
+       },
+       {
+        "role": "Vendedor · Contratante: RUCHE DESIGN LTDA",
+        "name": "Wanderson",
+        "emp": "RUCHE DESIGN LTDA"
+       }
+      ]
+     },
+     {
+      "k": "FAST OBRAS",
+      "s": "Vendas por região",
+      "accent": "#d71920",
+      "people": [
+       {
+        "role": "Venda de obras — Norte, Nordeste e Centro-Oeste (também na Loja Camaçari — BA) · Contratante: GYPMASTER",
+        "name": "Júlia",
+        "emp": "GYPMASTER"
+       },
+       {
+        "role": "Venda de obras — Sul · Contratante: RUCHE DESIGN LTDA",
+        "name": "Barreto",
+        "emp": "RUCHE DESIGN LTDA"
+       },
+       {
+        "role": "Vendedora · Contratante: RUCHE DESIGN LTDA",
+        "name": "Mirian",
+        "emp": "RUCHE DESIGN LTDA"
+       },
+       {
+        "role": "Vendedora · Contratante: RUCHE DESIGN LTDA",
+        "name": "Thayná",
+        "emp": "RUCHE DESIGN LTDA"
+       }
+      ]
+     },
+     {
+      "k": "NOVA METÁLICA",
+      "s": "Gerência: Wagner",
+      "accent": "#2563eb",
+      "people": [
+       {
+        "role": "Gerente Comercial · Contratante: MAXSTEEL",
+        "name": "Wagner",
+        "lead": true,
+        "emp": "MAXSTEEL"
+       },
+       {
+        "role": "Vendedor · Contratante: RUCHE DESIGN LTDA",
+        "name": "Wallace",
+        "emp": "RUCHE DESIGN LTDA"
+       }
+      ]
+     },
+     {
+      "k": "ADMINISTRATIVO",
+      "s": "Apoio à diretoria",
+      "accent": "#c2751a",
+      "people": [
+       {
+        "role": "Assistente Administrativo · Contratante: RUCHE DESIGN LTDA",
+        "name": "Maria Izabel",
+        "emp": "RUCHE DESIGN LTDA"
+       }
+      ]
+     },
+     {
+      "k": "A ALOCAR",
+      "s": "Frente e cargo a definir",
+      "accent": "#8C97A6",
+      "people": [
+       {
+        "role": "A definir · Contratante: RUCHE DESIGN LTDA",
+        "name": "Gabriel",
+        "todo": true,
+        "emp": "RUCHE DESIGN LTDA"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "franquias",
+  "name": "FAST Franchising",
+  "sections": [
+   {
+    "title": "Franquias",
+    "hint": "Diretoria: Leandro Martins",
+    "chief": {
+     "role": "Diretor",
+     "name": "Leandro Martins"
+    },
+    "subchief": {
+     "role": "Gerente",
+     "name": "Robert Duarte"
+    },
+    "cols": [
+     {
+      "k": "GERÊNCIA",
+      "s": "Gestão da unidade",
+      "accent": "#7c4dff",
+      "people": [
+       {
+        "role": "Gerente",
+        "name": "Robert Duarte",
+        "lead": true
+       }
+      ]
+     },
+     {
+      "k": "IMPLANTAÇÃO",
+      "s": "Onboarding de franquias",
+      "accent": "#0f9d6b",
+      "people": [
+       {
+        "role": "Coordenador de Implantação · Contratante: FAST DRYWALL FRANCHISING LTDA",
+        "name": "Pedro",
+        "lead": true,
+        "emp": "FAST DRYWALL FRANCHISING LTDA"
+       }
+      ]
+     },
+     {
+      "k": "COMERCIAL",
+      "s": "Prospecção e vendas",
+      "accent": "#2563eb",
+      "people": [
+       {
+        "role": "Closer · Contratante: FAST DRYWALL FRANCHISING LTDA",
+        "name": "Ygor",
+        "emp": "FAST DRYWALL FRANCHISING LTDA"
+       },
+       {
+        "role": "Closer · Contratante: FAST DRYWALL FRANCHISING LTDA",
+        "name": "Moisés",
+        "emp": "FAST DRYWALL FRANCHISING LTDA"
+       },
+       {
+        "role": "Consultor Comercial",
+        "name": "Jucier"
+       },
+       {
+        "role": "Consultora Comercial",
+        "name": "Gabriela"
+       },
+       {
+        "role": "Consultora Comercial",
+        "name": "Beatriz"
+       }
+      ]
+     },
+     {
+      "k": "ADMINISTRATIVO",
+      "s": "Faturamento e ADM",
+      "accent": "#c2751a",
+      "people": [
+       {
+        "role": "Auxiliar de Faturamento · ADM · Contratante: CSC",
+        "name": "Yago",
+        "emp": "CSC"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "supply",
+  "name": "Operações",
+  "sections": [
+   {
+    "title": "Operações",
+    "hint": "Setor de Compras",
+    "chief": {
+     "role": "Diretor",
+     "name": "Josiel"
+    },
+    "cols": [
+     {
+      "k": "COMPRAS",
+      "s": "Setor de Compras",
+      "accent": "#0f766e",
+      "people": [
+       {
+        "role": "Analista Administrativo",
+        "name": "Gabriel Silva dos Anjos",
+        "lead": true,
+        "emp": "Supply Chain Serviços LTDA"
+       },
+       {
+        "role": "Assistente Administrativo",
+        "name": "Bruno da Rocha Tamer",
+        "emp": "Supply Chain Serviços LTDA"
+       },
+       {
+        "role": "Assistente Administrativo",
+        "name": "Caine Ruffo Torres Cabral Azevedo",
+        "emp": "Supply Chain Serviços LTDA"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dcs",
+  "name": "DCS-CM — Casa do Montador",
+  "sections": [
+   {
+    "title": "Operações do Varejo",
+    "hint": "Diretoria: Josiel",
+    "chief": {
+     "role": "Diretor",
+     "name": "Josiel"
+    },
+    "cols": [
+     {
+      "k": "ABASTECIMENTO LOJAS",
+      "s": "Setor de abastecimento das lojas",
+      "accent": "#161C26",
+      "people": [
+       {
+        "role": "Analista de Estoque · Contratante: Influência",
+        "name": "Wellington Lima",
+        "emp": "Influência",
+        "hl": true
+       },
+       {
+        "role": "Estagiário · Contratante: MASTERSTEEL",
+        "name": "Gabriel Nicácio",
+        "emp": "MASTERSTEEL",
+        "hl": true
+       },
+       {
+        "role": "Assistente ADM · Contratante: Influência",
+        "name": "Bruna Odilon",
+        "emp": "Influência",
+        "hl": true
+       }
+      ]
+     },
+     {
+      "k": "GERÊNCIA",
+      "s": "Operações",
+      "accent": "#123A63",
+      "people": [
+       {
+        "role": "Gerente de Operações",
+        "name": "Adriano Vieira de Santana",
+        "lead": true
+       }
+      ]
+     },
+     {
+      "k": "EQUIPE",
+      "s": "Cargos a definir",
+      "accent": "#7c4dff",
+      "people": [
+       {
+        "role": "A definir",
+        "name": "Adilson Roberto Ribeiro",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Carlos Eduardo de Moraes",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Daniel de Souza",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Fabiana de Lima dos Santos",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Franklin Tatsho Leonardo Tamanaha",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Gabryell Oliveira Ferreira",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Irian Antony Mattos Amantino",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Jedison Luis Toso",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "João Paulo Cavalheiro do Amaral",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Leonardo Gomes Santos",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Luiz Gustavo de Oliveira",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Mário Agostini Carara",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Paulo Ricardo Vigel Menezes Junior",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Renan Inácio de Souza",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Ruan Estrela dos Santos",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Wagner Ricardo Paulino Viana de Oliveira",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Willian Cordeiro de Paula",
+        "todo": true
+       }
+      ],
+      "wide": true
+     },
+     {
+      "k": "DCS MOGI",
+      "s": "Filial Mogi · Contratante: DCS",
+      "accent": "#d71920",
+      "people": [
+       {
+        "role": "Encarregado de Galpão · Contratante: DCS",
+        "name": "Raphael Aragão Silva",
+        "lead": true,
+        "emp": "DCS"
+       },
+       {
+        "role": "Ajudante de Galpão · Contratante: DCS",
+        "name": "Deivison Brendo da Silva Anjos",
+        "emp": "DCS"
+       },
+       {
+        "role": "Ajudante de Galpão · Contratante: DCS",
+        "name": "Matheus Lima Pereira",
+        "emp": "DCS"
+       },
+       {
+        "role": "Operador de Empilhadeira · Contratante: DCS",
+        "name": "Luciano de Oliveira",
+        "emp": "DCS"
+       },
+       {
+        "role": "Vendedora B2B (time Front Office — Poliana Alves)",
+        "name": "Camila Silva Campos",
+        "ref": true
+       },
+       {
+        "role": "Vendedor B2B (time Front Office — Poliana Alves)",
+        "name": "Michel Martins da Costa",
+        "ref": true
+       },
+       {
+        "role": "Auxiliar de Serviços Gerais · Contratante: DCS",
+        "name": "Roberta Souza Barasino",
+        "emp": "DCS"
+       }
+      ]
+     },
+     {
+      "k": "DCS JAPERI",
+      "s": "Filial Japeri · Contratante: MASTERSTEEL",
+      "accent": "#c2751a",
+      "wide": true,
+      "people": [
+       {
+        "role": "Supervisor · Contratante: MASTERSTEEL",
+        "name": "Tiago da Costa",
+        "lead": true,
+        "emp": "MASTERSTEEL"
+       },
+       {
+        "role": "Encarregado · Contratante: MASTERSTEEL",
+        "name": "Antonio Frias",
+        "lead": true,
+        "emp": "MASTERSTEEL"
+       },
+       {
+        "role": "Encarregado · Contratante: MASTERSTEEL",
+        "name": "Alex Levoni",
+        "lead": true,
+        "emp": "MASTERSTEEL"
+       },
+       {
+        "role": "Conferente · Contratante: MASTERSTEEL",
+        "name": "Ryan Mateus",
+        "emp": "MASTERSTEEL"
+       },
+       {
+        "role": "Operador de Empilhadeira · Contratante: MASTERSTEEL",
+        "name": "Reginaldo Sampaio",
+        "emp": "MASTERSTEEL"
+       },
+       {
+        "role": "Operador de Empilhadeira · Contratante: MASTERSTEEL",
+        "name": "Thiago Bezerra",
+        "emp": "MASTERSTEEL"
+       },
+       {
+        "role": "Auxiliar de Almoxarifado · Contratante: MASTERSTEEL",
+        "name": "Magno Ramos",
+        "emp": "MASTERSTEEL"
+       },
+       {
+        "role": "Ajudante · Contratante: MASTERSTEEL",
+        "name": "Marcos Vinicius",
+        "emp": "MASTERSTEEL"
+       },
+       {
+        "role": "Ajudante · Contratante: MASTERSTEEL",
+        "name": "Marcio Ramos",
+        "emp": "MASTERSTEEL"
+       },
+       {
+        "role": "Ajudante · Contratante: MASTERSTEEL",
+        "name": "Julio Cesar",
+        "emp": "MASTERSTEEL"
+       },
+       {
+        "role": "Ajudante · Contratante: MASTERSTEEL",
+        "name": "Carlos Henrique",
+        "emp": "MASTERSTEEL"
+       },
+       {
+        "role": "Auxiliar de Serviços Gerais · Contratante: MASTERSTEEL",
+        "name": "Lucimar",
+        "emp": "MASTERSTEEL"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "maxsteel",
+  "name": "MaxSteel",
+  "sections": [
+   {
+    "title": "MaxSteel",
+    "hint": "Diretoria: Thiago Viana",
+    "chief": {
+     "role": "Diretor",
+     "name": "Thiago Viana"
+    },
+    "cols": [
+     {
+      "k": "ADMINISTRATIVO",
+      "s": "Apoio administrativo",
+      "accent": "#c2751a",
+      "people": [
+       {
+        "role": "Analista Adm Pleno",
+        "name": "Mayra"
+       },
+       {
+        "role": "Jovem Aprendiz",
+        "name": "Ana"
+       }
+      ]
+     },
+     {
+      "k": "PRODUÇÃO",
+      "s": "Gerência: Diego",
+      "accent": "#123A63",
+      "wide": true,
+      "people": [
+       {
+        "role": "Supervisor de Produção",
+        "name": "Diego",
+        "lead": true
+       },
+       {
+        "role": "Operador de Empilhadeira",
+        "name": "Gustavo"
+       },
+       {
+        "role": "Operador de Máquina",
+        "name": "Rafael"
+       },
+       {
+        "role": "Operador de Máquina",
+        "name": "Renan"
+       },
+       {
+        "role": "A definir",
+        "name": "Auxiliar de Produção 1",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Auxiliar de Produção 2",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Auxiliar de Produção 3",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Auxiliar de Produção 4",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Auxiliar de Produção 5",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Auxiliar de Produção 6",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Auxiliar de Produção 7",
+        "todo": true
+       },
+       {
+        "role": "A definir",
+        "name": "Auxiliar de Produção 8",
+        "todo": true
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "digital",
+  "name": "Comércio Digital",
+  "sections": [
+   {
+    "title": "Comércio Digital",
+    "hint": "Consultoria contratada: Auren",
+    "cols": [
+     {
+      "k": "AUREN CONSULTORIA",
+      "s": "Consultoria contratada · Comercial",
+      "accent": "#2563eb",
+      "people": [
+       {
+        "role": "Vendedor · Contratante: Unity Company",
+        "name": "Ericki",
+        "emp": "Unity Company"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "unity",
+  "name": "Unity Company",
+  "sections": [
+   {
+    "title": "Unity Company",
+    "hint": "Diretoria: Nicole",
+    "chief": {
+     "role": "Diretora",
+     "name": "Nicole"
+    },
+    "cols": [
+     {
+      "k": "MARKETING",
+      "s": "Contratados pela Unity",
+      "accent": "#2563eb",
+      "people": [
+       {
+        "role": "Supervisora de MKT",
+        "name": "Ana Teresa Borges",
+        "lead": true,
+        "emp": "Unity Company"
+       },
+       {
+        "role": "Assistente de MKT",
+        "name": "Gabriel Innocencio",
+        "emp": "Unity Company"
+       },
+       {
+        "role": "Designer",
+        "name": "Roberta Michael",
+        "emp": "Unity Company"
+       },
+       {
+        "role": "Social Media",
+        "name": "Amanda Leão",
+        "emp": "Unity Company"
+       },
+       {
+        "role": "Social Media",
+        "name": "Vallentina Oliveira",
+        "emp": "Unity Company"
+       },
+       {
+        "role": "Social Media",
+        "name": "João Vitor",
+        "emp": "Unity Company"
+       },
+       {
+        "role": "Gestor de Tráfego Junior",
+        "name": "Wallace Proença",
+        "emp": "Unity Company"
+       },
+       {
+        "role": "Organizadora de Eventos",
+        "name": "Manuela Araújo",
+        "emp": "Unity Company"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "csc",
+  "name": "CSC",
+  "sections": [
+   {
+    "title": "Direção Executiva",
+    "hint": "CEO Priscila · Diretoria do CSC provisória",
+    "chief": {
+     "role": "CEO · Diretoria do CSC (provisória)",
+     "name": "Priscila"
+    },
+    "cols": [
+     {
+      "k": "ASSESSORIA DIRETA",
+      "s": "Ligação direta com a CEO",
+      "accent": "#161C26",
+      "people": [
+       {
+        "role": "Assistente · ligada diretamente à CEO Priscila",
+        "name": "Vitória",
+        "emp": "CSC"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Governança e Tecnologia",
+    "hint": "Diretoria: Guilherme",
+    "chief": {
+     "role": "Diretor de Governança e Tecnologia",
+     "name": "Guilherme"
+    },
+    "cols": [
+     {
+      "k": "ASSESSORIA DIRETA",
+      "s": "Ligação direta com a liderança",
+      "accent": "#161C26",
+      "people": [
+       {
+        "role": "Assistente · ligado diretamente a Guilherme",
+        "name": "Eric",
+        "emp": "CSC"
+       }
+      ]
+     },
+     {
+      "k": "PROCESSOS",
+      "s": "Gestão de processos",
+      "accent": "#2563eb",
+      "people": [
+       {
+        "role": "Gerente de Processos",
+        "name": "Ariene",
+        "lead": true,
+        "emp": "CSC"
+       },
+       {
+        "role": "Consultora de Processos",
+        "name": "Letícia",
+        "emp": "CSC"
+       },
+       {
+        "role": "Estagiário",
+        "name": "Tiago",
+        "emp": "CSC"
+       }
+      ]
+     },
+     {
+      "k": "DESENVOLVIMENTO DE SOFTWARE",
+      "s": "Tecnologia e projetos",
+      "accent": "#d71920",
+      "people": [
+       {
+        "role": "Gerente de Projeto",
+        "name": "Marcelo Lopes",
+        "lead": true,
+        "emp": "CSC"
+       },
+       {
+        "role": "Desenvolvedor Júnior",
+        "name": "Aleph",
+        "emp": "CSC"
+       },
+       {
+        "role": "Estagiário",
+        "name": "Pedro",
+        "emp": "CSC"
+       },
+       {
+        "role": "Desenvolvedor",
+        "name": "David",
+        "emp": "CSC"
+       },
+       {
+        "role": "Desenvolvedor",
+        "name": "Heitor",
+        "emp": "CSC"
+       }
+      ]
+     },
+     {
+      "k": "T.I.",
+      "s": "Gerência: Plínio",
+      "accent": "#c2751a",
+      "people": [
+       {
+        "role": "Gerente de T.I.",
+        "name": "Plínio",
+        "lead": true
+       },
+       {
+        "role": "Analista de T.I.",
+        "name": "Cristian"
+       },
+       {
+        "role": "Analista de T.I.",
+        "name": "Wiclem"
+       },
+       {
+        "role": "Assistente",
+        "name": "Marcos"
+       },
+       {
+        "role": "Auxiliar de T.I.",
+        "name": "Beatriz"
+       },
+       {
+        "role": "Estagiário",
+        "name": "Tiago"
+       }
+      ]
+     },
+     {
+      "k": "AUDITORIA",
+      "s": "Auditoria e inventário",
+      "accent": "#0f766e",
+      "people": [
+       {
+        "role": "Gerente de Auditoria",
+        "name": "Gilberto",
+        "lead": true,
+        "emp": "CSC"
+       },
+       {
+        "group": "Inventário"
+       },
+       {
+        "role": "Supervisor de Inventário",
+        "name": "Davidson Alves",
+        "emp": "CSC"
+       },
+       {
+        "role": "Auxiliar de Inventário",
+        "name": "Cleyton Silva",
+        "emp": "CSC"
+       },
+       {
+        "group": "Auditoria"
+       },
+       {
+        "role": "Analista de Auditoria",
+        "name": "Priscila",
+        "emp": "CSC"
+       },
+       {
+        "role": "Auxiliar de Auditoria",
+        "name": "Arthur",
+        "emp": "CSC"
+       },
+       {
+        "role": "Auxiliar de Auditoria (Fretes)",
+        "name": "Gustavo",
+        "emp": "CSC"
+       },
+       {
+        "group": "Estágio"
+       },
+       {
+        "role": "Estagiário",
+        "name": "Caio",
+        "emp": "CSC"
+       },
+       {
+        "role": "Estagiário",
+        "name": "Rodrigo",
+        "emp": "CSC"
+       },
+       {
+        "role": "Estagiária",
+        "name": "Maria Julia",
+        "emp": "CSC"
+       },
+       {
+        "role": "Estagiária",
+        "name": "Lorrayne",
+        "emp": "CSC"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Financeiro, Contábil e Fiscal",
+    "hint": "Diretoria: Leonardo",
+    "cols": [
+     {
+      "k": "FINANCEIRO",
+      "s": "Gerência: Arícia",
+      "accent": "#7c4dff",
+      "people": [
+       {
+        "role": "Gerente Financeiro",
+        "name": "Arícia",
+        "lead": true
+       },
+       {
+        "role": "Analista Financeiro Júnior",
+        "name": "Layne"
+       },
+       {
+        "role": "Analista Financeiro Júnior",
+        "name": "Milena"
+       },
+       {
+        "role": "Analista Financeiro Júnior",
+        "name": "Rodrigo"
+       },
+       {
+        "role": "Analista de Cobrança Sênior",
+        "name": "Valéria"
+       },
+       {
+        "role": "Assistente Financeiro Jr",
+        "name": "Mateus"
+       },
+       {
+        "role": "Estagiário Financeiro",
+        "name": "Robinson"
+       }
+      ]
+     },
+     {
+      "k": "CONTABILIDADE E FISCAL",
+      "s": "Gerência: Cleiton",
+      "accent": "#0f766e",
+      "people": [
+       {
+        "role": "Gerente de Contabilidade",
+        "name": "Cleiton",
+        "lead": true
+       },
+       {
+        "role": "Assistente Contábil Pleno",
+        "name": "Michael"
+       }
+      ]
+     },
+     {
+      "k": "FATURAMENTO",
+      "s": "Liderança: Bruno Brasil",
+      "accent": "#2563eb",
+      "people": [
+       {
+        "role": "Líder de Faturamento",
+        "name": "Bruno Brasil",
+        "lead": true
+       },
+       {
+        "role": "Assistente de Faturamento",
+        "name": "Paloma"
+       },
+       {
+        "role": "Assistente de Faturamento",
+        "name": "William"
+       },
+       {
+        "role": "Auxiliar de Faturamento",
+        "name": "Kassiane"
+       },
+       {
+        "role": "Estagiária",
+        "name": "Mariana"
+       },
+       {
+        "role": "Estagiária",
+        "name": "Ana Letícia"
+       }
+      ]
+     }
+    ],
+    "chief": {
+     "role": "CFO — Diretor Financeiro",
+     "name": "Leonardo"
+    }
+   },
+   {
+    "title": "Gente e Gestão",
+    "hint": "Diretoria: a contratar",
+    "chief": {
+     "role": "Diretoria de Gente e Gestão",
+     "name": "A contratar",
+     "vago": true
+    },
+    "cols": [
+     {
+      "k": "RH",
+      "s": "Gerência: Barbara",
+      "accent": "#7c4dff",
+      "people": [
+       {
+        "role": "Gerente de RH",
+        "name": "Barbara",
+        "lead": true
+       },
+       {
+        "role": "Coordenadora de R&S",
+        "name": "Karina",
+        "lead": true
+       },
+       {
+        "role": "Assistente de RH Pleno",
+        "name": "Giovanna"
+       },
+       {
+        "role": "Assistente de RH Pleno",
+        "name": "Julia"
+       }
+      ]
+     },
+     {
+      "k": "DEPARTAMENTO PESSOAL",
+      "s": "Gerência: Diego",
+      "accent": "#2563eb",
+      "people": [
+       {
+        "role": "Gerente de DP",
+        "name": "Diego",
+        "lead": true
+       },
+       {
+        "role": "Assistente de DP",
+        "name": "Natanyele Medeiros"
+       },
+       {
+        "role": "Auxiliar de Departamento Pessoal",
+        "name": "Karine"
+       },
+       {
+        "role": "Auxiliar de Departamento Pessoal",
+        "name": "Rayssa"
+       }
+      ]
+     },
+     {
+      "k": "ADMINISTRATIVO",
+      "s": "Gerência: Diego",
+      "accent": "#c2751a",
+      "people": [
+       {
+        "role": "Gerente Administrativo",
+        "name": "Diego",
+        "lead": true
+       },
+       {
+        "role": "Analista Administrativo",
+        "name": "Lucas"
+       },
+       {
+        "role": "Auxiliar Administrativo",
+        "name": "Joyce Milena"
+       },
+       {
+        "group": "Manutenção"
+       },
+       {
+        "role": "Eletricista",
+        "name": "Jonathan"
+       },
+       {
+        "role": "Auxiliar de Manutenção",
+        "name": "Gabriel"
+       },
+       {
+        "role": "Auxiliar de Manutenção",
+        "name": "João Carlos"
+       },
+       {
+        "group": "Serviços Gerais"
+       },
+       {
+        "role": "Auxiliar de Serviços Gerais",
+        "name": "Marcia"
+       },
+       {
+        "role": "Auxiliar de Serviços Gerais",
+        "name": "Raissa"
+       },
+       {
+        "role": "Auxiliar de Serviços Gerais",
+        "name": "Tatiana"
+       },
+       {
+        "role": "Auxiliar de Serviços Gerais",
+        "name": "Vitória"
+       },
+       {
+        "role": "Auxiliar de Serviços Gerais",
+        "name": "Jaqueline"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "chief": {
+   "role": "Diretoria do CSC · provisória",
+   "name": "Priscila — CEO"
+  }
+ },
+ {
+  "id": "engenharia",
+  "name": "Engenharia",
+  "sections": [
+   {
+    "title": "Engenharia",
+    "hint": "Diretoria: Glauco Andrade · Contratante: Ruche Design LTDA ME",
+    "chief": {
+     "role": "Diretor de Engenharia",
+     "name": "Glauco Andrade"
+    },
+    "cols": [
+     {
+      "k": "GERENCIAMENTO DE PROJETOS",
+      "s": "Gestão de projetos",
+      "accent": "#7c4dff",
+      "people": [
+       {
+        "role": "Gerente de Projetos Jr",
+        "name": "Claudia",
+        "lead": true
+       }
+      ]
+     },
+     {
+      "k": "ARQUITETURA",
+      "s": "Projetos arquitetônicos",
+      "accent": "#2563eb",
+      "people": [
+       {
+        "role": "Arquiteta Jr",
+        "name": "Karla Carvalho",
+        "lead": true
+       },
+       {
+        "role": "Assistente de Arquitetura",
+        "name": "Milena"
+       }
+      ]
+     },
+     {
+      "k": "ENGENHARIA ESTRUTURAL",
+      "s": "Cálculo e projetos",
+      "accent": "#0f766e",
+      "people": [
+       {
+        "role": "Calculista",
+        "name": "A contratar",
+        "vago": true
+       },
+       {
+        "role": "Analista de Projetos",
+        "name": "Larysseh"
+       },
+       {
+        "role": "Estagiário",
+        "name": "A contratar",
+        "vago": true
+       }
+      ]
+     },
+     {
+      "k": "PROJETOS E ORÇAMENTOS",
+      "s": "Liderança: Luan da Rosa",
+      "accent": "#c2751a",
+      "people": [
+       {
+        "role": "Téc. em Edificações · Supervisor de Orçamentos",
+        "name": "Luan da Rosa",
+        "lead": true
+       },
+       {
+        "role": "Técnico em Edificações",
+        "name": "Ana Valentina"
+       },
+       {
+        "role": "Estagiário de Engenharia",
+        "name": "Bernardo Dutra"
+       },
+       {
+        "role": "Estagiário de Engenharia",
+        "name": "Gabriel Marques"
+       },
+       {
+        "role": "Estagiário de Engenharia",
+        "name": "Pablo Vitor Medeiros"
+       },
+       {
+        "role": "Estagiário de Engenharia",
+        "name": "Matheus dos Santos"
+       }
+      ]
+     },
+     {
+      "k": "STEEL CONECTA",
+      "s": "Rede de mão de obra",
+      "accent": "#d71920",
+      "people": [
+       {
+        "role": "Gerente",
+        "name": "A contratar",
+        "vago": true
+       }
+      ]
+     },
+     {
+      "k": "OPERAÇÕES FAST HOMES E OBRAS",
+      "s": "Coordenação: Renata",
+      "accent": "#0f9d6b",
+      "people": [
+       {
+        "role": "Coordenadora",
+        "name": "Renata",
+        "lead": true
+       },
+       {
+        "role": "Auxiliar",
+        "name": "A contratar",
+        "vago": true
+       },
+       {
+        "role": "Apoio · Gerenciamento de Projetos",
+        "name": "Claudia",
+        "ref": true
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]</script>
+<script>
+const COMPANIES = JSON.parse(document.getElementById("orgdata").textContent);
+
+/* mapeamento unidade do mapa -> id no levantamento */
+const ORG = {}; COMPANIES.forEach(c=>ORG[c.id]=c);
+const ACC = {atacado:"#C4161C", franquias:"#C4161C", supply:"#123A63", dcs:"#123A63", obras:"#C4161C", varejo:"#C4161C", csc:"#0E7C69", engenharia:"#0E7C69"};
+const CRUMB = {atacado:"Ecossistema › Front Office › Atacado",
+  franquias:"Ecossistema › Front Office › Franchising",
+  obras:"Ecossistema › Front Office › FAST Obras & Homes",
+  varejo:"Ecossistema › Front Office › FAST Varejo",
+  supply:"Ecossistema › Empresas Operacionais › SUPPLY-LM",
+  dcs:"Ecossistema › Empresas Operacionais › DCS-CM",
+  csc:"Ecossistema › Back Office › CSC",
+  engenharia:"Ecossistema › Back Office › Engenharia"};
+
+function stats(c){
+  let tot=0, vag=0, lid=0, todo=0;
+  if(c.chief){tot++;lid++;}
+  (c.sections||[]).forEach(s=>{
+    if(s.chief){tot++;lid++;}
+    (s.cols||[]).forEach(col=>(col.people||[]).forEach(p=>{
+      if(!p.name||p.ref) return; tot++;
+      if(p.vago||/contratar/i.test(p.name)) vag++;
+      if(p.lead) lid++;
+      if(p.todo) todo++;
+    }));
+  });
+  return {tot, vag, ativos:tot-vag, lid, todo};
+}
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+
+/* ---------- overlay ---------- */
+const ovl=document.getElementById("ovl"), ovlCard=document.getElementById("ovlCard"),
+      oh=document.getElementById("oh"), ob=document.getElementById("ob");
+
+let CUR=null;
+
+function setByPath(path, val){
+  const t=path.split(":");
+  if(t[0]==="c"){ COMPANIES[+t[1]].chief[t[3]]=val; }
+  else if(t[0]==="s"){ COMPANIES[+t[1]].sections[+t[2]].chief[t[4]]=val; }
+  else { COMPANIES[+t[1]].sections[+t[2]].cols[+t[3]].people[+t[4]][t[5]]=val; }
+}
+
+function openOrg(id, originEl){
+  const ci=COMPANIES.findIndex(x=>x.id===id); if(ci<0) return;
+  CUR=ci;
+  renderOrg(ci);
+  if(originEl&&originEl.getBoundingClientRect){
+    const r=originEl.getBoundingClientRect();
+    ovlCard.style.transformOrigin=`${r.left+r.width/2}px ${r.top+r.height/2}px`;
+  }
+  ovl.classList.add("on");
+}
+
+function renderOrg(ci){
+  const c=COMPANIES[ci];
+  const s=stats(c), acc=ACC[c.id]||"#2E3B4E";
+  const chief=c.chief||(c.sections||[]).map(x=>x.chief).filter(Boolean)[0];
+  oh.style.background=`linear-gradient(100deg,${acc},${acc}cc)`;
+  oh.innerHTML=`<div>
+      <div class="crumb">${esc(CRUMB[c.id]||c.name)}</div>
+      <h2>${esc(c.name)}</h2>
+      ${chief?`<div class="chief">${esc(chief.role)} — <b>${esc(chief.name)}</b></div>`:""}
+    </div>
+    <div class="stats">
+      <div class="st st-p"><b>${s.ativos}</b><span>pessoas</span></div>
+      <div class="st st-v" ${s.vag?"":'style="display:none"'}><b>${s.vag}</b><span>vagas</span></div>
+      <div class="st st-l"><b>${s.lid}</b><span>lideranças</span></div>
+      <div class="st st-t" ${s.todo?"":'style="display:none"'}><b>${s.todo}</b><span>cargo a definir</span></div>
+    </div>
+    <button class="ox" id="oxBtn" aria-label="Fechar">&times;</button>`;
+
+  let h="";
+  (c.sections||[]).forEach((sec,si)=>{
+    h+=`<div class="sec"><div class="sec-h"><b>${esc(sec.title)}</b>`+
+       (sec.hint?`<span>${esc(sec.hint)}</span>`:"")+`</div>`;
+    if(sec.chief){
+      h+=`<div class="dirbox" style="border-left-color:${acc}">
+            <div class="av" style="background:${acc}">${esc(initials(sec.chief.name))}</div>
+            <div><b data-edit data-path="s:${ci}:${si}:chief:name">${esc(sec.chief.name)}</b>
+                 <span data-edit data-path="s:${ci}:${si}:chief:role">${esc(sec.chief.role)}</span></div>
+          </div>`;
+    }
+    h+=`<div class="cols">`;
+    (sec.cols||[]).forEach((col,coli)=>{
+      const ca=col.accent||acc;
+      h+=`<div class="col${col.wide?" wide":""}"><div class="col-h" style="border-top-color:${ca}">
+            <b style="color:${ca}">${esc(col.k)}</b>`+
+            (col.s?`<span>${esc(col.s)}</span>`:"")+`</div>`;
+      if(col.ops&&col.ops.length){
+        h+=`<div class="ops">`+col.ops.map(o=>`<i>${esc(o)}</i>`).join("")+`</div>`;
+      }
+      h+=`<div class="ppl">`;
+      (col.people||[]).forEach((p,pi)=>{
+        if(!p.name){ h+=`<div class="grp">${esc(p.group||"")}</div>`; return; }
+        const vago=p.vago||/contratar/i.test(p.name);
+        const pp=`p:${ci}:${si}:${coli}:${pi}`;
+        h+=`<div class="pr${p.lead?" lead":""}${vago?" vago":""}${p.todo?" todo":""}${p.ref?" refp":""}${p.hl?" hl":""}">
+              <div class="av" style="background:${ca}">${vago?"?":esc(initials(p.name))}</div>
+              <div class="tx"><b data-edit data-path="${pp}:name">${esc(p.name)}</b>
+                   <span data-edit data-path="${pp}:role">${esc(p.role||"")}</span></div>
+              <button class="rmp" data-rm="${ci}:${si}:${coli}:${pi}" title="Remover">&times;</button>
+            </div>`;
+      });
+      h+=`</div><button class="addp" data-add="${ci}:${si}:${coli}">+ pessoa</button></div>`;
+    });
+    h+=`</div></div>`;
+  });
+  h+=`<div class="onote">Levantamento de pessoas do Grupo Fast, integrado ao Mapa do Ecossistema. Cargos marcados como «a definir» aguardam preenchimento. Vínculos de reporte abaixo do nível de coordenação ainda não estão formalizados na fonte — confirmar antes de uso oficial.</div>`;
+  ob.innerHTML=h; ob.scrollTop=0;
+  document.getElementById("oxBtn").onclick=closeOrg;
+  wireEdit();
+}
+
+function wireEdit(){
+  const editing=document.body.classList.contains("editing");
+  ob.querySelectorAll("[data-edit]").forEach(el=>{
+    el.contentEditable = editing ? "true" : "false";
+    el.oninput=()=>{
+      const v=el.textContent.trim(), path=el.dataset.path, t=path.split(":");
+      if(path.startsWith("p:") && path.endsWith(":role")){
+        const p=COMPANIES[+t[1]].sections[+t[2]].cols[+t[3]].people[+t[4]];
+        if(v && !/^a definir$/i.test(v)) delete p.todo; else p.todo=true;
+      }
+      setByPath(path, v);
+      refreshStats(+t[1]); refreshBadges();
+    };
+  });
+  ob.querySelectorAll(".rmp").forEach(btn=>btn.onclick=e=>{
+    e.stopPropagation();
+    const t=btn.dataset.rm.split(":");
+    COMPANIES[+t[0]].sections[+t[1]].cols[+t[2]].people.splice(+t[3],1);
+    renderOrg(+t[0]); refreshBadges();
+  });
+  ob.querySelectorAll(".addp").forEach(btn=>btn.onclick=e=>{
+    e.stopPropagation();
+    const t=btn.dataset.add.split(":");
+    COMPANIES[+t[0]].sections[+t[1]].cols[+t[2]].people.push({role:"A definir",name:"Novo colaborador",todo:true});
+    renderOrg(+t[0]); refreshBadges();
+  });
+}
+
+function refreshStats(ci){
+  const s=stats(COMPANIES[ci]);
+  const set=(sel,val)=>{const e=oh.querySelector(sel); if(!e) return;
+    e.querySelector("b").textContent=val; e.style.display = val ? "" : "none";};
+  set(".st-p", s.ativos); set(".st-l", s.lid); set(".st-v", s.vag); set(".st-t", s.todo);
+}
+
+function refreshBadges(){
+  document.querySelectorAll(".node").forEach(n=>{
+    const id=n.__d&&n.__d.org; if(!id) return;
+    const el=n.querySelector(".pcount"); if(!el) return;
+    const c=COMPANIES.find(x=>x.id===id); if(c) el.textContent=stats(c).ativos+" pessoas";
+  });
+}
+
+function closeOrg(){ ovl.classList.remove("on"); }
+ovl.addEventListener("click",e=>{ if(e.target===ovl) closeOrg(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeOrg(); });
+
+/* ---------- mapa radial ---------- */
+const NS="http://www.w3.org/2000/svg", CX=500, CY=500;
+const svg=document.getElementById("svg"), stage=document.getElementById("stage");
+const pol=(r,a)=>{const t=a*Math.PI/180;return [CX+r*Math.cos(t), CY+r*Math.sin(t)];};
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+
+const VERTICAIS=[
+ {ang:205,hold:"Holding Indústria",op:"MaxSteel",opsub:"Indústria — perfis de aço",org:"maxsteel",
+  desc:"A Holding Indústria detém o controle societário da MaxSteel, unidade industrial responsável pela fabricação de perfis de aço para drywall e Light Steel Frame (Cap. 4 · R1.1 / Cap. 7.4)."},
+ {ang:250,hold:"Holding Atacado",op:"SUPPLY-LM",opsub:"Atacado — LM & SUPPLY",org:"supply",
+  desc:"A Holding Atacado controla as duas empresas de atacado, LM e SUPPLY. O levantamento traz o Setor de Compras sob a Diretoria de Josiel (Cap. 4 · R1.1 / Cap. 5.3)."},
+ {ang:295,hold:"Holding Varejo",op:"DCS-CM",opsub:"Varejo — Casa do Montador",org:"dcs",
+  desc:"A Holding Varejo controla as duas empresas de varejo, DCS e CM. A DCS-CM — Casa do Montador responde pelo varejo, incluindo filiais e lojas (Cap. 4 · R1.1 / Cap. 5.3)."},
+ {ang:338,hold:"Holding Franquias",op:"Fast Franchising",opsub:"Franqueadora & Steel Conecta",org:null,
+  desc:"A Holding Franquias controla a Fast Franchising, franqueadora das lojas e da rede Steel Conecta (Cap. 4 · R1.1 / Cap. 5.7)."}
+];
+const R_HOLD=245, R_OP=425;
+
+const FRONT={key:"front",name:"Front Office",tag:"Empresas Comerciais",color:"#C4161C",hubAng:52,hubR:238,
+ desc:"Interface com o mercado. Seis empresas comerciais constituídas no Simples Nacional, com razões sociais e CNPJs distintos; cada uma é liderada por um Diretor, sócio da respectiva empresa, remunerado por comissão sobre a receita da unidade. Não integram o controle das holdings (Cap. 5.2 / 5.5 · R1.1).",
+ leaves:[
+  {t:"FAST Atacado",u:"Poliana Alves",org:"atacado",
+   d:"Diretoria Nacional de Atacado. Promove e vende o canal atacadista; a receita da venda é registrada na SUPPLY-LM (Cap. 5.5 / R1.3)."},
+  {t:"FAST Varejo",u:"Denise",org:"varejo",
+   d:"Diretoria Nacional de Varejo. Promove e vende o canal varejista; a receita da venda é registrada na DCS-CM (Cap. 5.5 / R1.3)."},
+  {t:"FAST Obras & Homes",u:"Fabio Furtado",org:"obras",
+   d:"Diretoria Comercial FAST Obras & FAST Homes. Responde também pela Diretoria Técnica da Steel Conecta — treinamento, certificação e padrões (Cap. 5.5 / 5.7)."},
+  {t:"FAST Franchising",u:"Leandro Martins",org:"franquias",
+   d:"Diretoria Comercial FAST Franchising, em duas frentes: (A) venda de novas franquias de loja e de mão de obra (Steel Conecta) e (B) venda de Atacado para Franqueados (Cap. 5.5)."},
+  {t:"Comércio Digital",u:"Auren (consultoria contratada)",org:"digital",
+   d:"Comércio Digital. Canais digitais e e-commerce do Ecossistema, conduzidos via consultoria contratada Auren (Cap. 5.5)."},
+  {t:"FAST Importações",u:"Conselho (provisório)",org:null,
+   d:"Diretoria FAST Importações — sem diretor designado; o Conselho atua provisoriamente. As importações são executadas por MaxSteel, DCS-CM e LM/SUPPLY (Cap. 5.5 / R1.2)."}
+ ],
+ angs:[6,26,47,67,88,108], radii:[385,492,385,492,385,492]};
+
+const BACK={key:"back",name:"Back Office",tag:"Empresas Especializadas",color:"#0E7C69",hubAng:140,hubR:238,
+ desc:"Serviços administrativos, técnicos, de engenharia e logística prestados às empresas operacionais e comerciais (Cap. 5.4 / 5.6).",
+ leaves:[{t:"CSC",u:"Serviços Compartilhados",org:"csc"},
+         {t:"Engenharia",u:"Projetos, orçamentos e obras",org:"engenharia"},
+         {t:"Unity Company",u:"Marketing exclusivo",org:"unity"},
+         {t:"Log Express",u:"Logística e distribuição",org:null}],
+ angs:[118,142,164,186], radii:[385,470,385,470]};
+
+const CORE={tag:"Governança Corporativa",title:"Conselho · CEO · Diretoria Executiva",color:"#C4161C",
+ desc:"Conselho Consultivo (Kleber, Josélio, Nicole, Guilherme e Priscila), reuniões às terças, 11h, decisões por unanimidade. CEO Priscila coordena a execução (Cap. 3 / R1.7)."};
+
+const defs=el("defs",{});
+defs.innerHTML=`<filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+ <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#14202d" flood-opacity="0.20"/></filter>
+ <radialGradient id="coreg" cx="50%" cy="36%" r="72%"><stop offset="0%" stop-color="#2c3a4e"/>
+ <stop offset="100%" stop-color="#141b25"/></radialGradient>
+ <marker id="arrH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+ <path d="M0,0 L10,5 L0,10 z" fill="#3A4A61"/></marker>`;
+svg.appendChild(defs);
+[R_HOLD,R_OP].forEach(r=>svg.appendChild(el("circle",{cx:CX,cy:CY,r:r,fill:"none",stroke:"#ccd4de","stroke-width":1,"stroke-dasharray":"2 8",opacity:.7})));
+const connL=el("g",{}),lblL=el("g",{}),nodeL=el("g",{});
+svg.appendChild(connL);svg.appendChild(lblL);svg.appendChild(nodeL);
+
+function node(x,y,w,h,cls,color,inner,data){
+  const g=el("g",{class:"node "+cls,transform:`translate(${x-w/2},${y-h/2})`});
+  g.appendChild(el("rect",{x:0,y:0,width:w,height:h,rx:13,fill:color,filter:"url(#soft)"}));
+  const fo=el("foreignObject",{x:0,y:0,width:w,height:h});
+  fo.innerHTML=inner;g.appendChild(fo);g.__d=data;nodeL.appendChild(g);return g;
+}
+const badge = id => id&&ORG[id] ? `<div class="pcount">${stats(ORG[id]).ativos} pessoas</div>` : "";
+
+/* núcleo */
+(function(){
+  const r=102,g=el("g",{class:"node node-core hl",transform:`translate(${CX},${CY})`});
+  g.appendChild(el("circle",{r:r,fill:"url(#coreg)",stroke:"#C4161C","stroke-width":3,filter:"url(#soft)"}));
+  const fo=el("foreignObject",{x:-r+8,y:-r+12,width:(r-8)*2,height:(r-12)*2});
+  fo.innerHTML=`<div xmlns="http://www.w3.org/1999/xhtml" class="card-div core-div">
+   <div class="cm">FA<i>ST</i></div><div class="cs">Ecossistema</div>
+   <div class="cl">Governança</div><div class="cp">Conselho · CEO Priscila</div></div>`;
+  g.appendChild(fo);g.__d={...CORE,sector:"core"};nodeL.appendChild(g);
+})();
+
+/* verticais */
+VERTICAIS.forEach((v,i)=>{
+  const k="v"+i,[hx,hy]=pol(R_HOLD,v.ang),[ox,oy]=pol(R_OP,v.ang);
+  connL.appendChild(el("path",{class:`conn gov c-${k} c-hold`,stroke:"#3A4A61",d:`M ${CX} ${CY} L ${hx} ${hy}`}));
+  connL.appendChild(el("path",{class:`conn ctrl c-${k} c-hold c-op`,stroke:"#3A4A61","marker-end":"url(#arrH)",d:`M ${hx} ${hy} L ${ox} ${oy}`}));
+  const mx=(hx+ox)/2,my=(hy+oy)/2,lb=el("g",{class:`conn-lbl c-${k}`});
+  lb.appendChild(el("rect",{x:mx-31,y:my-9,width:62,height:18,rx:9,fill:"#3A4A61",opacity:.95}));
+  const tx=el("text",{x:mx,y:my+4,class:"ctrl-lbl","text-anchor":"middle"});tx.textContent="controla";
+  lb.appendChild(tx);lblL.appendChild(lb);
+  node(hx,hy,168,54,"n-hold","#3A4A61",
+    `<div xmlns="http://www.w3.org/1999/xhtml" class="card-div"><div class="t">${v.hold}</div><div class="u">Controle societário</div></div>`,
+    {tag:"Holdings · Controle societário",title:v.hold,color:"#3A4A61",desc:v.desc,sector:k});
+  node(ox,oy,168,v.org?62:54,"n-op","#123A63",
+    `<div xmlns="http://www.w3.org/1999/xhtml" class="card-div"><div class="t">${v.op}</div><div class="u">${v.opsub}</div>${badge(v.org)}</div>`,
+    {tag:"Empresa Operacional · controlada",title:v.op,color:"#123A63",desc:v.desc,sector:k,org:v.org});
+});
+
+/* clusters Front Office e Back Office */
+function cluster(S, leafW){
+  const [hx,hy]=pol(S.hubR,S.hubAng);
+  connL.appendChild(el("path",{class:`conn gov c-${S.key}`,stroke:S.color,d:`M ${CX} ${CY} L ${hx} ${hy}`}));
+  node(hx,hy,176,58,"hub",S.color,
+   `<div xmlns="http://www.w3.org/1999/xhtml" class="card-div"><div class="t">${S.name}</div><div class="u">${S.tag}</div></div>`,
+   {tag:S.tag,title:S.name,color:S.color,desc:S.desc,sector:S.key});
+  S.leaves.forEach((lf,i)=>{
+    const [lx,ly]=pol(S.radii[i],S.angs[i]);
+    connL.appendChild(el("path",{class:`conn svc c-${S.key}`,stroke:S.color,d:`M ${hx} ${hy} L ${lx} ${ly}`}));
+    node(lx,ly,leafW,lf.org?64:52,"leaf",S.color,
+     `<div xmlns="http://www.w3.org/1999/xhtml" class="card-div"><div class="t">${lf.t}</div><div class="u">${lf.u}</div>${badge(lf.org)}</div>`,
+     {tag:S.key==="front"?"Empresa Comercial · Front Office":S.name,
+      title:lf.t,color:S.color,desc:lf.d||(lf.u+" — "+S.desc),sector:S.key,org:lf.org});
+  });
+}
+cluster(FRONT,166);
+cluster(BACK,158);
+
+/* interação */
+const dsw=document.getElementById("dsw"),dtag=document.getElementById("dtag"),
+      dtitle=document.getElementById("dtitle"),dbody=document.getElementById("dbody");
+function focusK(k){stage.classList.add("focus");
+  document.querySelectorAll(".node").forEach(n=>n.classList.toggle("hl",n.__d.sector===k||n.__d.sector==="core"));
+  document.querySelectorAll(".conn,.conn-lbl").forEach(c=>c.classList.toggle("hl",c.classList.contains("c-"+k)));}
+function clearK(){stage.classList.remove("focus");
+  document.querySelectorAll(".hl").forEach(n=>{if(!n.classList.contains("node-core"))n.classList.remove("hl");});}
+function show(d){dsw.style.background=d.color;dtag.textContent=d.tag;dtitle.textContent=d.title;
+  dbody.classList.remove("hint");
+  dbody.textContent=d.desc + (d.org?"  ▸ Clique para expandir o organograma desta unidade.":"");}
+nodeL.querySelectorAll(".node").forEach(n=>{
+  n.addEventListener("mouseenter",()=>{if(n.__d.sector!=="core")focusK(n.__d.sector);show(n.__d);});
+  n.addEventListener("click",()=>{show(n.__d);
+    if(n.__d.org){openOrg(n.__d.org,n);return;}
+    if(n.__d.sector!=="core")focusK(n.__d.sector);});});
+stage.addEventListener("mouseleave",clearK);
+
+/* ---------- ferramentas ---------- */
+const btnEdit=document.getElementById("btnEdit"),
+      btnSave=document.getElementById("btnSave"),
+      btnCsv=document.getElementById("btnCsv");
+
+btnEdit.onclick=()=>{
+  const on=document.body.classList.toggle("editing");
+  btnEdit.classList.toggle("on",on);
+  btnEdit.textContent = on ? "✓ Concluir edição" : "✎ Editar cargos";
+  if(CUR!==null && ovl.classList.contains("on")) wireEdit();
+};
+
+function baixar(nome, conteudo, tipo){
+  const blob=new Blob([conteudo],{type:tipo+";charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=nome;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},400);
+}
+
+btnSave.onclick=()=>{
+  const doc=document.documentElement.cloneNode(true);
+  doc.querySelector("#orgdata").textContent=JSON.stringify(COMPANIES);
+  doc.querySelector("body").classList.remove("editing");
+  const o=doc.querySelector("#ovl"); if(o){o.classList.remove("on");}
+  const be=doc.querySelector("#btnEdit"); if(be){be.classList.remove("on"); be.textContent="✎ Editar cargos";}
+  doc.querySelectorAll("[contenteditable]").forEach(e=>e.setAttribute("contenteditable","false"));
+  baixar("mapa_fast_organograma.html","<!DOCTYPE html>\n"+doc.outerHTML,"text/html");
+};
+
+btnCsv.onclick=()=>{
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const L=["Unidade;Diretoria;Area;Nome;Cargo;Situacao"];
+  COMPANIES.forEach(c=>{
+    (c.sections||[]).forEach(sec=>{
+      const dir=(sec.chief?sec.chief.name:(c.chief?c.chief.name:""));
+      (sec.cols||[]).forEach(col=>(col.people||[]).forEach(p=>{
+        if(!p.name) return;
+        const st=p.ref?"Apoio":(/contratar/i.test(p.name)?"Vaga":(p.todo?"Cargo a definir":"Ativo"));
+        L.push([c.name,dir,col.k,p.name,p.role||"",st].map(q).join(";"));
+      }));
+    });
+  });
+  baixar("fast_organograma_pessoas.csv","\ufeff"+L.join("\n"),"text/csv");
+};
+
+const legend=document.getElementById("legend");
+[{k:"core",n:"Governança",c:"#C4161C"},{k:"hold",n:"Holdings",c:"#3A4A61"},
+ {k:"op",n:"Empresas Operacionais",c:"#123A63"},{k:"front",n:"Front Office",c:"#C4161C"},
+ {k:"back",n:"Back Office",c:"#0E7C69"}].forEach(it=>{
+  const d=document.createElement("div");d.className="lg";
+  d.innerHTML=`<span class="dot" style="background:${it.c}"></span>${it.n}`;
+  d.addEventListener("mouseenter",()=>{if(it.k!=="core")focusK(it.k);});
+  d.addEventListener("mouseleave",clearK);legend.appendChild(d);});
+</script>
+</body>
+</html>
